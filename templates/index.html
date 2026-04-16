@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Crop Recommendation | AI-Powered Farming</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <video autoplay muted loop playsinline class="video-background">
+        <source src="{{ url_for('static', filename='background.mp4') }}" type="video/mp4">
+    </video>
+    <div class="overlay"></div>
+
+    <div class="container">
+        <header class="hero">
+            <div class="logo">
+                <i class="fas fa-leaf"></i>
+            </div>
+            <h1>Smart Crop Recommendation</h1>
+            <p class="subtitle">AI-powered crop suggestions using ensemble machine learning</p>
+            <div class="tech-badges">
+                <span class="badge"><i class="fas fa-tree"></i> Random Forest</span>
+                <span class="badge"><i class="fas fa-chart-line"></i> SVM</span>
+                <span class="badge"><i class="fas fa-bolt"></i> XGBoost</span>
+                <span class="badge"><i class="fas fa-calculator"></i> Naive Bayes</span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Inline Location Bar -->
+            <div class="inline-location-bar">
+                <div class="inline-location-input">
+                    <i class="fas fa-map-pin"></i>
+                    <input type="text" id="quickZipInput" placeholder="Enter PIN for auto-fill" maxlength="6">
+                    <button onclick="quickPinFetch()" class="quick-fetch-btn">
+                        <i class="fas fa-bolt"></i> Quick Fill
+                    </button>
+                </div>
+                <div id="quickLocationInfo" class="quick-location-info hidden">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span id="quickLocationName">Location</span>
+                </div>
+            </div>
+
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="switchTab('manual')">
+                    <i class="fas fa-edit"></i> Manual Input
+                </button>
+                <button class="tab-btn" onclick="switchTab('location')">
+                    <i class="fas fa-map-marker-alt"></i> Location-based
+                </button>
+            </div>
+
+            <!-- Manual Input Tab -->
+            <div id="manual-tab" class="tab-content">
+                <form id="cropForm" class="crop-form">
+                    <div class="params-grid">
+                        <div class="param-card">
+                            <div class="param-icon nitrogen">
+                                <i class="fas fa-atom"></i>
+                            </div>
+                            <div class="param-content">
+                                <label>Nitrogen (N)</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="N" min="0" max="200" step="0.1" placeholder="0-200" required>
+                                    <span class="unit">kg/ha</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="param-card">
+                            <div class="param-icon phosphorus">
+                                <i class="fas fa-dna"></i>
+                            </div>
+                            <div class="param-content">
+                                <label>Phosphorus (P)</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="P" min="0" max="200" step="0.1" placeholder="0-200" required>
+                                    <span class="unit">kg/ha</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="param-card">
+                            <div class="param-icon potassium">
+                                <i class="fas fa-fire"></i>
+                            </div>
+                            <div class="param-content">
+                                <label>Potassium (K)</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="K" min="0" max="200" step="0.1" placeholder="0-200" required>
+                                    <span class="unit">kg/ha</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="param-card">
+                            <div class="param-icon temperature">
+                                <i class="fas fa-temperature-half"></i>
+                            </div>
+                            <div class="param-content">
+                                <label>Temperature</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="temperature" min="5" max="45" step="0.1" placeholder="5-45" required>
+                                    <span class="unit">°C</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="param-card">
+                            <div class="param-icon humidity">
+                                <i class="fas fa-droplet"></i>
+                            </div>
+                            <div class="param-content">
+                                <label>Humidity</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="humidity" min="10" max="100" step="0.1" placeholder="10-100" required>
+                                    <span class="unit">%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="param-card">
+                            <div class="param-icon ph">
+                                <i class="fas fa-flask"></i>
+                            </div>
+                            <div class="param-content">
+                                <label>pH Level</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="ph" min="3" max="14" step="0.1" placeholder="3-14" value="6.5" required>
+                                    <span class="unit">pH</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="param-card full-width">
+                            <div class="param-icon rainfall">
+                                <i class="fas fa-cloud-rain"></i>
+                            </div>
+                            <div class="param-content">
+                                <label>Rainfall</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="rainfall" min="10" max="300" step="0.1" placeholder="10-300" required>
+                                    <span class="unit">mm</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <span class="btn-text"><i class="fas fa-robot"></i> Get Crop Recommendation</span>
+                        <span class="btn-loading"><i class="fas fa-spinner fa-spin"></i> Analyzing...</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Location Tab (Minimized) -->
+            <div id="location-tab" class="tab-content hidden">
+                <div class="location-section minimized">
+                    <div class="location-options">
+                        <div class="location-input-row">
+                            <div class="input-group flex-grow">
+                                <label><i class="fas fa-map-pin"></i> India PIN Code</label>
+                                <input type="text" id="zipInput" placeholder="e.g., 110001" maxlength="6" class="text-input">
+                            </div>
+                            <button onclick="geocodeZip()" class="geo-btn">
+                                <i class="fas fa-search-location"></i>
+                            </button>
+                        </div>
+
+                        <button onclick="getCurrentLocation()" class="geo-btn-full">
+                            <i class="fas fa-location-arrow"></i> Use My Current Location
+                        </button>
+                    </div>
+
+                    <div id="locationInfo" class="location-info-box hidden">
+                        <div class="location-header">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span id="locationName">Your Location</span>
+                        </div>
+                        <div class="coords">
+                            <span>Lat: <strong id="latDisplay">--</strong></span>
+                            <span>Lon: <strong id="lonDisplay">--</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="map-container hidden" id="mapContainer">
+                        <div id="map"></div>
+                    </div>
+
+                    <button onclick="fetchWeather()" id="weatherBtn" class="weather-btn hidden">
+                        <i class="fas fa-cloud-sun"></i> Fetch Weather & Predict
+                    </button>
+
+                    <div id="weatherInfo" class="weather-info-box hidden">
+                        <i class="fas fa-cloud-sun"></i>
+                        <span id="weatherText"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="results" class="results-section hidden">
+                <div class="result-header">
+                    <h2><i class="fas fa-check-circle"></i> Recommendation Result</h2>
+                    <div id="weatherFetchedNote" class="weather-note hidden">
+                        <i class="fas fa-cloud-sun"></i> Weather data fetched from location
+                    </div>
+                </div>
+
+                <div class="main-result">
+                    <div class="result-crop">
+                        <span class="result-label">Recommended Crop</span>
+                        <span id="predictedCrop" class="crop-name"></span>
+                    </div>
+                </div>
+
+                <div class="models-grid">
+                    <div class="model-card" data-model="rf">
+                        <div class="model-icon">
+                            <i class="fas fa-tree"></i>
+                        </div>
+                        <div class="model-info">
+                            <span class="model-name">Random Forest</span>
+                            <span id="rf" class="model-pred"></span>
+                        </div>
+                    </div>
+
+                    <div class="model-card" data-model="svm">
+                        <div class="model-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="model-info">
+                            <span class="model-name">SVM</span>
+                            <span id="svm" class="model-pred"></span>
+                        </div>
+                    </div>
+
+                    <div class="model-card" data-model="xgb">
+                        <div class="model-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="model-info">
+                            <span class="model-name">XGBoost</span>
+                            <span id="xgb" class="model-pred"></span>
+                        </div>
+                    </div>
+
+                    <div class="model-card" data-model="nb">
+                        <div class="model-icon">
+                            <i class="fas fa-calculator"></i>
+                        </div>
+                        <div class="model-info">
+                            <span class="model-name">Naive Bayes</span>
+                            <span id="nb" class="model-pred"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>Powered by Machine Learning Ensemble <span class="dot"></span> 4 Algorithms Working Together</p>
+        </footer>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let map, marker;
+        let currentLat, currentLon;
+        let weatherData = null;
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tab + '-tab').classList.remove('hidden');
+            document.querySelector(`.tab-btn[onclick="switchTab('${tab}')"]`).classList.add('active');
+        }
+
+        // Quick PIN Fetch for inline bar
+        async function quickPinFetch() {
+            const zip = document.getElementById('quickZipInput').value;
+            if (!zip || zip.length !== 6) return alert('Enter valid 6-digit PIN code');
+
+            const btn = document.querySelector('.quick-fetch-btn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+            try {
+                const geoResponse = await fetch('/geocode', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({zip})
+                });
+                const geoData = await geoResponse.json();
+
+                if (geoData.error) {
+                    alert(geoData.error);
+                    return;
+                }
+
+                const weatherResponse = await fetch('/weather', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({lat: geoData.lat, lon: geoData.lon})
+                });
+                const weather = await weatherResponse.json();
+
+                if (weather.error) {
+                    alert(weather.error);
+                    return;
+                }
+
+                // Fill form with weather data
+                document.getElementById('N').value = 90;
+                document.getElementById('P').value = 42;
+                document.getElementById('K').value = 43;
+                document.getElementById('temperature').value = weather.temperature;
+                document.getElementById('humidity').value = weather.humidity;
+                document.getElementById('rainfall').value = weather.rainfall;
+                document.getElementById('ph').value = 6.5;
+
+                // Show location info
+                document.getElementById('quickLocationName').textContent = geoData.location.split(',')[0];
+                document.getElementById('quickLocationInfo').classList.remove('hidden');
+
+                // Switch to manual tab
+                switchTab('manual');
+
+            } catch (e) {
+                alert('Error: ' + e.message);
+            } finally {
+                btn.innerHTML = '<i class="fas fa-bolt"></i> Quick Fill';
+            }
+        }
+
+        async function geocodeZip() {
+            const zip = document.getElementById('zipInput').value;
+            if (!zip || zip.length !== 6) return alert('Enter valid 6-digit PIN code');
+
+            const btn = document.querySelector('[onclick="geocodeZip()"]');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+            try {
+                const response = await fetch('/geocode', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({zip})
+                });
+                const data = await response.json();
+
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                currentLat = data.lat;
+                currentLon = data.lon;
+                document.getElementById('locationName').textContent = data.location.split(',')[0];
+                document.getElementById('latDisplay').textContent = currentLat.toFixed(4);
+                document.getElementById('lonDisplay').textContent = currentLon.toFixed(4);
+                document.getElementById('locationInfo').classList.remove('hidden');
+                document.getElementById('mapContainer').classList.remove('hidden');
+                document.getElementById('weatherBtn').classList.remove('hidden');
+                initMap();
+            } catch (e) {
+                alert('Error: ' + e.message);
+            } finally {
+                btn.innerHTML = '<i class="fas fa-search-location"></i>';
+            }
+        }
+
+        function initMap() {
+            if (!map) {
+                map = L.map('map').setView([20.5937, 78.9629], 5);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+            }
+            if (marker) map.removeLayer(marker);
+            marker = L.marker([currentLat, currentLon]).addTo(map)
+                .bindPopup(`Location<br>Lat: ${currentLat.toFixed(4)}<br>Lon: ${currentLon.toFixed(4)}`);
+            map.setView([currentLat, currentLon], 10);
+
+            map.on('click', function(e) {
+                currentLat = e.latlng.lat;
+                currentLon = e.latlng.lng;
+                document.getElementById('latDisplay').textContent = currentLat.toFixed(4);
+                document.getElementById('lonDisplay').textContent = currentLon.toFixed(4);
+                if (marker) map.removeLayer(marker);
+                marker = L.marker([currentLat, currentLon]).addTo(map);
+            });
+        }
+
+        function getCurrentLocation() {
+            if (!navigator.geolocation) {
+                alert('Geolocation not supported');
+                return fallbackLocation();
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    currentLat = position.coords.latitude;
+                    currentLon = position.coords.longitude;
+                    document.getElementById('locationName').textContent = 'Your Current Location';
+                    document.getElementById('latDisplay').textContent = currentLat.toFixed(4);
+                    document.getElementById('lonDisplay').textContent = currentLon.toFixed(4);
+                    document.getElementById('locationInfo').classList.remove('hidden');
+                    document.getElementById('mapContainer').classList.remove('hidden');
+                    document.getElementById('weatherBtn').classList.remove('hidden');
+                    initMap();
+                },
+                () => fallbackLocation()
+            );
+        }
+
+        function fallbackLocation() {
+            currentLat = 20.5937;
+            currentLon = 78.9629;
+            document.getElementById('locationName').textContent = 'India Center (Default)';
+            document.getElementById('latDisplay').textContent = currentLat.toFixed(4);
+            document.getElementById('lonDisplay').textContent = currentLon.toFixed(4);
+            document.getElementById('locationInfo').classList.remove('hidden');
+            document.getElementById('mapContainer').classList.remove('hidden');
+            document.getElementById('weatherBtn').classList.remove('hidden');
+            initMap();
+        }
+
+        async function fetchWeather() {
+            if (!currentLat || !currentLon) return alert('Set location first');
+
+            const btn = document.getElementById('weatherBtn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Fetching...';
+
+            try {
+                const response = await fetch('/weather', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({lat: currentLat, lon: currentLon})
+                });
+                const data = await response.json();
+
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                weatherData = data;
+                document.getElementById('N').value = 90;
+                document.getElementById('P').value = 42;
+                document.getElementById('K').value = 43;
+                document.getElementById('temperature').value = data.temperature;
+                document.getElementById('humidity').value = data.humidity;
+                document.getElementById('rainfall').value = data.rainfall;
+                document.getElementById('ph').value = 6.5;
+                document.getElementById('weatherText').textContent =
+                    `Temp: ${data.temperature.toFixed(1)}°C | Humidity: ${data.humidity.toFixed(1)}% | Rain: ${data.rainfall.toFixed(1)}mm`;
+                document.getElementById('weatherInfo').classList.remove('hidden');
+
+                // Auto predict
+                await predictFromLocation();
+            } catch (e) {
+                alert('Error: ' + e.message);
+            } finally {
+                btn.innerHTML = '<i class="fas fa-cloud-sun"></i> Fetch Weather & Predict';
+            }
+        }
+
+        async function predictFromLocation() {
+            const formData = {
+                N: parseFloat(document.getElementById('N').value) || 90,
+                P: parseFloat(document.getElementById('P').value) || 42,
+                K: parseFloat(document.getElementById('K').value) || 43,
+                temperature: parseFloat(document.getElementById('temperature').value) || (weatherData?.temperature || 25),
+                humidity: parseFloat(document.getElementById('humidity').value) || (weatherData?.humidity || 70),
+                ph: parseFloat(document.getElementById('ph').value) || 6.5,
+                rainfall: parseFloat(document.getElementById('rainfall').value) || (weatherData?.rainfall || 85),
+                lat: currentLat,
+                lon: currentLon
+            };
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(formData)
+                });
+                const result = await response.json();
+
+                if (response.ok) {
+                    displayResults(result);
+                } else {
+                    alert('Prediction failed: ' + (result.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function displayResults(result) {
+            document.getElementById('predictedCrop').textContent = result.predicted_crop;
+            document.getElementById('rf').textContent = result.rf;
+            document.getElementById('svm').textContent = result.svm;
+            document.getElementById('xgb').textContent = result.xgb;
+            document.getElementById('nb').textContent = result.nb;
+
+            if (result.weather_fetched || weatherData) {
+                document.getElementById('weatherFetchedNote').classList.remove('hidden');
+            } else {
+                document.getElementById('weatherFetchedNote').classList.add('hidden');
+            }
+
+            document.getElementById('results').classList.remove('hidden');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        document.getElementById('cropForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = {
+                N: parseFloat(document.getElementById('N').value),
+                P: parseFloat(document.getElementById('P').value),
+                K: parseFloat(document.getElementById('K').value),
+                temperature: parseFloat(document.getElementById('temperature').value),
+                humidity: parseFloat(document.getElementById('humidity').value),
+                ph: parseFloat(document.getElementById('ph').value),
+                rainfall: parseFloat(document.getElementById('rainfall').value)
+            };
+
+            const submitBtn = document.querySelector('#cropForm .submit-btn');
+            submitBtn.classList.add('loading');
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(formData)
+                });
+                const result = await response.json();
+
+                if (response.ok) {
+                    displayResults(result);
+                } else {
+                    alert('Prediction failed: ' + (result.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                submitBtn.classList.remove('loading');
+            }
+        });
+    </script>
+</body>
+</html>
