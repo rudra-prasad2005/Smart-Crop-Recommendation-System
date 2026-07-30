@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Crop Recommendation | AI-Powered Farming</title>
+    <title>Smart Crop Recommendation | AI-Powered Precision Farming</title>
+    <meta name="description" content="Get AI-powered crop recommendations using ensemble machine learning. Analyze soil nutrients, weather, and environmental conditions for optimal farming.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,28 +18,53 @@
     </video>
     <div class="overlay"></div>
 
+    <!-- Floating Particles -->
+    <div class="particles" aria-hidden="true">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
     <div class="container">
-        <header class="hero">
-            <div class="logo">
-                <i class="fas fa-leaf"></i>
+        <header class="hero" id="hero">
+            <div class="hero-glow" aria-hidden="true"></div>
+            <div class="logo" id="logo">
+                <i class="fas fa-seedling"></i>
             </div>
-            <h1>Smart Crop Recommendation</h1>
-            <p class="subtitle">AI-powered crop suggestions using ensemble machine learning</p>
+            <h1>Smart Crop <span class="gradient-text">Recommendation</span></h1>
+            <p class="subtitle">AI-powered crop suggestions using ensemble machine learning &mdash; 4 algorithms, one smart decision</p>
             <div class="tech-badges">
-                <span class="badge"><i class="fas fa-tree"></i> Random Forest</span>
-                <span class="badge"><i class="fas fa-chart-line"></i> SVM</span>
-                <span class="badge"><i class="fas fa-bolt"></i> XGBoost</span>
-                <span class="badge"><i class="fas fa-calculator"></i> Naive Bayes</span>
+                <span class="badge" id="badge-rf">
+                    <span class="badge-dot"></span>
+                    <i class="fas fa-tree"></i> Random Forest
+                </span>
+                <span class="badge" id="badge-svm">
+                    <span class="badge-dot"></span>
+                    <i class="fas fa-chart-line"></i> SVM
+                </span>
+                <span class="badge" id="badge-xgb">
+                    <span class="badge-dot"></span>
+                    <i class="fas fa-bolt"></i> XGBoost
+                </span>
+                <span class="badge" id="badge-nb">
+                    <span class="badge-dot"></span>
+                    <i class="fas fa-calculator"></i> Naive Bayes
+                </span>
             </div>
         </header>
 
         <main class="main-content">
             <!-- Inline Location Bar -->
-            <div class="inline-location-bar">
+            <div class="inline-location-bar" id="quickLocationBar">
                 <div class="inline-location-input">
                     <i class="fas fa-map-pin"></i>
-                    <input type="text" id="quickZipInput" placeholder="Enter PIN for auto-fill" maxlength="6">
-                    <button onclick="quickPinFetch()" class="quick-fetch-btn">
+                    <input type="text" id="quickZipInput" placeholder="Enter 6-digit PIN for auto-fill weather..." maxlength="6">
+                    <button onclick="quickPinFetch()" class="quick-fetch-btn" id="quickFetchBtn">
                         <i class="fas fa-bolt"></i> Quick Fill
                     </button>
                 </div>
@@ -48,25 +74,29 @@
                 </div>
             </div>
 
-            <div class="tab-buttons">
-                <button class="tab-btn active" onclick="switchTab('manual')">
+            <div class="tab-buttons" id="tabButtons">
+                <button class="tab-btn active" onclick="switchTab('manual')" id="tabManual">
                     <i class="fas fa-edit"></i> Manual Input
                 </button>
-                <button class="tab-btn" onclick="switchTab('location')">
+                <button class="tab-btn" onclick="switchTab('location')" id="tabLocation">
                     <i class="fas fa-map-marker-alt"></i> Location-based
                 </button>
+                <div class="tab-indicator" id="tabIndicator"></div>
             </div>
 
             <!-- Manual Input Tab -->
             <div id="manual-tab" class="tab-content">
                 <form id="cropForm" class="crop-form">
+                    <div class="section-label">
+                        <i class="fas fa-flask"></i> Soil & Environment Parameters
+                    </div>
                     <div class="params-grid">
-                        <div class="param-card">
+                        <div class="param-card" id="card-nitrogen">
                             <div class="param-icon nitrogen">
                                 <i class="fas fa-atom"></i>
                             </div>
                             <div class="param-content">
-                                <label>Nitrogen (N)</label>
+                                <label for="N">Nitrogen (N)</label>
                                 <div class="input-wrapper">
                                     <input type="number" id="N" min="0" max="200" step="0.1" placeholder="0-200" required>
                                     <span class="unit">kg/ha</span>
@@ -74,12 +104,12 @@
                             </div>
                         </div>
 
-                        <div class="param-card">
+                        <div class="param-card" id="card-phosphorus">
                             <div class="param-icon phosphorus">
                                 <i class="fas fa-dna"></i>
                             </div>
                             <div class="param-content">
-                                <label>Phosphorus (P)</label>
+                                <label for="P">Phosphorus (P)</label>
                                 <div class="input-wrapper">
                                     <input type="number" id="P" min="0" max="200" step="0.1" placeholder="0-200" required>
                                     <span class="unit">kg/ha</span>
@@ -87,12 +117,12 @@
                             </div>
                         </div>
 
-                        <div class="param-card">
+                        <div class="param-card" id="card-potassium">
                             <div class="param-icon potassium">
                                 <i class="fas fa-fire"></i>
                             </div>
                             <div class="param-content">
-                                <label>Potassium (K)</label>
+                                <label for="K">Potassium (K)</label>
                                 <div class="input-wrapper">
                                     <input type="number" id="K" min="0" max="200" step="0.1" placeholder="0-200" required>
                                     <span class="unit">kg/ha</span>
@@ -100,12 +130,12 @@
                             </div>
                         </div>
 
-                        <div class="param-card">
+                        <div class="param-card" id="card-temperature">
                             <div class="param-icon temperature">
                                 <i class="fas fa-temperature-half"></i>
                             </div>
                             <div class="param-content">
-                                <label>Temperature</label>
+                                <label for="temperature">Temperature</label>
                                 <div class="input-wrapper">
                                     <input type="number" id="temperature" min="5" max="45" step="0.1" placeholder="5-45" required>
                                     <span class="unit">°C</span>
@@ -113,12 +143,12 @@
                             </div>
                         </div>
 
-                        <div class="param-card">
+                        <div class="param-card" id="card-humidity">
                             <div class="param-icon humidity">
                                 <i class="fas fa-droplet"></i>
                             </div>
                             <div class="param-content">
-                                <label>Humidity</label>
+                                <label for="humidity">Humidity</label>
                                 <div class="input-wrapper">
                                     <input type="number" id="humidity" min="10" max="100" step="0.1" placeholder="10-100" required>
                                     <span class="unit">%</span>
@@ -126,12 +156,12 @@
                             </div>
                         </div>
 
-                        <div class="param-card">
+                        <div class="param-card" id="card-ph">
                             <div class="param-icon ph">
                                 <i class="fas fa-flask"></i>
                             </div>
                             <div class="param-content">
-                                <label>pH Level</label>
+                                <label for="ph">pH Level</label>
                                 <div class="input-wrapper">
                                     <input type="number" id="ph" min="3" max="14" step="0.1" placeholder="3-14" value="6.5" required>
                                     <span class="unit">pH</span>
@@ -139,12 +169,12 @@
                             </div>
                         </div>
 
-                        <div class="param-card full-width">
+                        <div class="param-card full-width" id="card-rainfall">
                             <div class="param-icon rainfall">
                                 <i class="fas fa-cloud-rain"></i>
                             </div>
                             <div class="param-content">
-                                <label>Rainfall</label>
+                                <label for="rainfall">Rainfall</label>
                                 <div class="input-wrapper">
                                     <input type="number" id="rainfall" min="10" max="300" step="0.1" placeholder="10-300" required>
                                     <span class="unit">mm</span>
@@ -153,40 +183,52 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="submit-btn">
-                        <span class="btn-text"><i class="fas fa-robot"></i> Get Crop Recommendation</span>
-                        <span class="btn-loading"><i class="fas fa-spinner fa-spin"></i> Analyzing...</span>
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <span class="btn-text"><i class="fas fa-robot"></i> Analyze & Recommend Crop</span>
+                        <span class="btn-loading"><i class="fas fa-spinner fa-spin"></i> AI is Analyzing...</span>
+                        <span class="btn-shine" aria-hidden="true"></span>
                     </button>
                 </form>
             </div>
 
-            <!-- Location Tab (Minimized) -->
+            <!-- Location Tab -->
             <div id="location-tab" class="tab-content hidden">
                 <div class="location-section minimized">
+                    <div class="section-label">
+                        <i class="fas fa-satellite-dish"></i> Auto-detect Weather from Location
+                    </div>
                     <div class="location-options">
                         <div class="location-input-row">
                             <div class="input-group flex-grow">
-                                <label><i class="fas fa-map-pin"></i> India PIN Code</label>
+                                <label for="zipInput"><i class="fas fa-map-pin"></i> India PIN Code</label>
                                 <input type="text" id="zipInput" placeholder="e.g., 110001" maxlength="6" class="text-input">
                             </div>
-                            <button onclick="geocodeZip()" class="geo-btn">
+                            <button onclick="geocodeZip()" class="geo-btn" id="geocodeBtn">
                                 <i class="fas fa-search-location"></i>
                             </button>
                         </div>
 
-                        <button onclick="getCurrentLocation()" class="geo-btn-full">
+                        <div class="divider-or">
+                            <span>or</span>
+                        </div>
+
+                        <button onclick="getCurrentLocation()" class="geo-btn-full" id="geoLocateBtn">
                             <i class="fas fa-location-arrow"></i> Use My Current Location
                         </button>
                     </div>
 
                     <div id="locationInfo" class="location-info-box hidden">
                         <div class="location-header">
-                            <i class="fas fa-map-marker-alt"></i>
-                            <span id="locationName">Your Location</span>
-                        </div>
-                        <div class="coords">
-                            <span>Lat: <strong id="latDisplay">--</strong></span>
-                            <span>Lon: <strong id="lonDisplay">--</strong></span>
+                            <div class="location-pin-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div>
+                                <span id="locationName" class="location-name">Your Location</span>
+                                <div class="coords">
+                                    <span>Lat: <strong id="latDisplay">--</strong></span>
+                                    <span>Lon: <strong id="lonDisplay">--</strong></span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -196,32 +238,44 @@
 
                     <button onclick="fetchWeather()" id="weatherBtn" class="weather-btn hidden">
                         <i class="fas fa-cloud-sun"></i> Fetch Weather & Predict
+                        <span class="btn-shine" aria-hidden="true"></span>
                     </button>
 
                     <div id="weatherInfo" class="weather-info-box hidden">
-                        <i class="fas fa-cloud-sun"></i>
+                        <div class="weather-icon-wrap">
+                            <i class="fas fa-cloud-sun"></i>
+                        </div>
                         <span id="weatherText"></span>
                     </div>
                 </div>
             </div>
 
+            <!-- Results Section -->
             <div id="results" class="results-section hidden">
                 <div class="result-header">
-                    <h2><i class="fas fa-check-circle"></i> Recommendation Result</h2>
+                    <div class="result-header-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h2>Recommendation Result</h2>
                     <div id="weatherFetchedNote" class="weather-note hidden">
                         <i class="fas fa-cloud-sun"></i> Weather data fetched from location
                     </div>
                 </div>
 
-                <div class="main-result">
+                <div class="main-result" id="mainResult">
+                    <div class="result-aurora" aria-hidden="true"></div>
                     <div class="result-crop">
-                        <span class="result-label">Recommended Crop</span>
+                        <span class="result-label">🌾 Recommended Crop</span>
                         <span id="predictedCrop" class="crop-name"></span>
                     </div>
                 </div>
 
+                <div class="models-label">
+                    <i class="fas fa-brain"></i> Individual Model Predictions
+                </div>
+
                 <div class="models-grid">
-                    <div class="model-card" data-model="rf">
+                    <div class="model-card" data-model="rf" id="modelRf">
                         <div class="model-icon">
                             <i class="fas fa-tree"></i>
                         </div>
@@ -229,9 +283,12 @@
                             <span class="model-name">Random Forest</span>
                             <span id="rf" class="model-pred"></span>
                         </div>
+                        <div class="model-status">
+                            <i class="fas fa-check"></i>
+                        </div>
                     </div>
 
-                    <div class="model-card" data-model="svm">
+                    <div class="model-card" data-model="svm" id="modelSvm">
                         <div class="model-icon">
                             <i class="fas fa-chart-line"></i>
                         </div>
@@ -239,9 +296,12 @@
                             <span class="model-name">SVM</span>
                             <span id="svm" class="model-pred"></span>
                         </div>
+                        <div class="model-status">
+                            <i class="fas fa-check"></i>
+                        </div>
                     </div>
 
-                    <div class="model-card" data-model="xgb">
+                    <div class="model-card" data-model="xgb" id="modelXgb">
                         <div class="model-icon">
                             <i class="fas fa-bolt"></i>
                         </div>
@@ -249,9 +309,12 @@
                             <span class="model-name">XGBoost</span>
                             <span id="xgb" class="model-pred"></span>
                         </div>
+                        <div class="model-status">
+                            <i class="fas fa-check"></i>
+                        </div>
                     </div>
 
-                    <div class="model-card" data-model="nb">
+                    <div class="model-card" data-model="nb" id="modelNb">
                         <div class="model-icon">
                             <i class="fas fa-calculator"></i>
                         </div>
@@ -259,13 +322,22 @@
                             <span class="model-name">Naive Bayes</span>
                             <span id="nb" class="model-pred"></span>
                         </div>
+                        <div class="model-status">
+                            <i class="fas fa-check"></i>
+                        </div>
                     </div>
                 </div>
             </div>
         </main>
 
         <footer class="footer">
-            <p>Powered by Machine Learning Ensemble <span class="dot"></span> 4 Algorithms Working Together</p>
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <i class="fas fa-seedling"></i>
+                    <span>SmartCrop AI</span>
+                </div>
+                <p>Powered by Machine Learning Ensemble <span class="dot"></span> 4 Algorithms Working Together</p>
+            </div>
         </footer>
     </div>
 
@@ -275,12 +347,36 @@
         let currentLat, currentLon;
         let weatherData = null;
 
+        // Tab switching with smooth indicator
         function switchTab(tab) {
             document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(tab + '-tab').classList.remove('hidden');
             document.querySelector(`.tab-btn[onclick="switchTab('${tab}')"]`).classList.add('active');
+            
+            // Animate tab indicator
+            const indicator = document.getElementById('tabIndicator');
+            const activeBtn = document.querySelector('.tab-btn.active');
+            if (indicator && activeBtn) {
+                indicator.style.left = activeBtn.offsetLeft + 'px';
+                indicator.style.width = activeBtn.offsetWidth + 'px';
+            }
         }
+
+        // Initialize tab indicator position
+        window.addEventListener('load', () => {
+            const indicator = document.getElementById('tabIndicator');
+            const activeBtn = document.querySelector('.tab-btn.active');
+            if (indicator && activeBtn) {
+                indicator.style.left = activeBtn.offsetLeft + 'px';
+                indicator.style.width = activeBtn.offsetWidth + 'px';
+            }
+
+            // Stagger param card entrance
+            document.querySelectorAll('.param-card').forEach((card, i) => {
+                card.style.animationDelay = `${0.05 * i}s`;
+            });
+        });
 
         // Quick PIN Fetch for inline bar
         async function quickPinFetch() {
@@ -288,7 +384,8 @@
             if (!zip || zip.length !== 6) return alert('Enter valid 6-digit PIN code');
 
             const btn = document.querySelector('.quick-fetch-btn');
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Fetching...';
+            btn.classList.add('loading');
 
             try {
                 const geoResponse = await fetch('/geocode', {
@@ -315,14 +412,25 @@
                     return;
                 }
 
-                // Fill form with weather data
-                document.getElementById('N').value = 90;
-                document.getElementById('P').value = 42;
-                document.getElementById('K').value = 43;
-                document.getElementById('temperature').value = weather.temperature;
-                document.getElementById('humidity').value = weather.humidity;
-                document.getElementById('rainfall').value = weather.rainfall;
-                document.getElementById('ph').value = 6.5;
+                // Fill form with weather data with animation
+                const fields = {
+                    'N': 90, 'P': 42, 'K': 43,
+                    'temperature': weather.temperature,
+                    'humidity': weather.humidity,
+                    'rainfall': weather.rainfall,
+                    'ph': 6.5
+                };
+                
+                Object.entries(fields).forEach(([id, val], i) => {
+                    setTimeout(() => {
+                        const el = document.getElementById(id);
+                        el.value = typeof val === 'number' ? val : val;
+                        el.closest('.param-card')?.classList.add('filled');
+                        // Flash effect
+                        el.closest('.param-card')?.classList.add('flash');
+                        setTimeout(() => el.closest('.param-card')?.classList.remove('flash'), 600);
+                    }, i * 80);
+                });
 
                 // Show location info
                 document.getElementById('quickLocationName').textContent = geoData.location.split(',')[0];
@@ -335,6 +443,7 @@
                 alert('Error: ' + e.message);
             } finally {
                 btn.innerHTML = '<i class="fas fa-bolt"></i> Quick Fill';
+                btn.classList.remove('loading');
             }
         }
 
@@ -377,11 +486,13 @@
         function initMap() {
             if (!map) {
                 map = L.map('map').setView([20.5937, 78.9629], 5);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap'
+                }).addTo(map);
             }
             if (marker) map.removeLayer(marker);
             marker = L.marker([currentLat, currentLon]).addTo(map)
-                .bindPopup(`Location<br>Lat: ${currentLat.toFixed(4)}<br>Lon: ${currentLon.toFixed(4)}`);
+                .bindPopup(`<b>Selected Location</b><br>Lat: ${currentLat.toFixed(4)}<br>Lon: ${currentLon.toFixed(4)}`);
             map.setView([currentLat, currentLon], 10);
 
             map.on('click', function(e) {
@@ -400,6 +511,9 @@
                 return fallbackLocation();
             }
 
+            const btn = document.getElementById('geoLocateBtn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Detecting...';
+
             navigator.geolocation.getCurrentPosition(
                 (position) => {
                     currentLat = position.coords.latitude;
@@ -410,9 +524,13 @@
                     document.getElementById('locationInfo').classList.remove('hidden');
                     document.getElementById('mapContainer').classList.remove('hidden');
                     document.getElementById('weatherBtn').classList.remove('hidden');
+                    btn.innerHTML = '<i class="fas fa-location-arrow"></i> Use My Current Location';
                     initMap();
                 },
-                () => fallbackLocation()
+                () => {
+                    btn.innerHTML = '<i class="fas fa-location-arrow"></i> Use My Current Location';
+                    fallbackLocation();
+                }
             );
         }
 
@@ -432,7 +550,7 @@
             if (!currentLat || !currentLon) return alert('Set location first');
 
             const btn = document.getElementById('weatherBtn');
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Fetching...';
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Fetching Weather...';
 
             try {
                 const response = await fetch('/weather', {
@@ -456,7 +574,7 @@
                 document.getElementById('rainfall').value = data.rainfall;
                 document.getElementById('ph').value = 6.5;
                 document.getElementById('weatherText').textContent =
-                    `Temp: ${data.temperature.toFixed(1)}°C | Humidity: ${data.humidity.toFixed(1)}% | Rain: ${data.rainfall.toFixed(1)}mm`;
+                    `🌡 ${data.temperature.toFixed(1)}°C  ·  💧 ${data.humidity.toFixed(1)}%  ·  🌧 ${data.rainfall.toFixed(1)}mm`;
                 document.getElementById('weatherInfo').classList.remove('hidden');
 
                 // Auto predict
@@ -500,11 +618,39 @@
         }
 
         function displayResults(result) {
-            document.getElementById('predictedCrop').textContent = result.predicted_crop;
-            document.getElementById('rf').textContent = result.rf;
-            document.getElementById('svm').textContent = result.svm;
-            document.getElementById('xgb').textContent = result.xgb;
-            document.getElementById('nb').textContent = result.nb;
+            // Animate crop name letter by letter
+            const cropEl = document.getElementById('predictedCrop');
+            const cropName = result.predicted_crop;
+            cropEl.textContent = '';
+            
+            [...cropName].forEach((char, i) => {
+                setTimeout(() => {
+                    cropEl.textContent += char;
+                }, i * 50);
+            });
+
+            // Stagger model card reveals
+            const models = [
+                { id: 'rf', value: result.rf },
+                { id: 'svm', value: result.svm },
+                { id: 'xgb', value: result.xgb },
+                { id: 'nb', value: result.nb }
+            ];
+
+            models.forEach((m, i) => {
+                setTimeout(() => {
+                    document.getElementById(m.id).textContent = m.value;
+                    const card = document.getElementById(m.id).closest('.model-card');
+                    card.classList.add('revealed');
+                    
+                    // Highlight if matches majority vote
+                    if (m.value === cropName) {
+                        card.classList.add('match');
+                    } else {
+                        card.classList.remove('match');
+                    }
+                }, 300 + i * 150);
+            });
 
             if (result.weather_fetched || weatherData) {
                 document.getElementById('weatherFetchedNote').classList.remove('hidden');
@@ -513,7 +659,10 @@
             }
 
             document.getElementById('results').classList.remove('hidden');
-            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            setTimeout(() => {
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 200);
         }
 
         document.getElementById('cropForm').addEventListener('submit', async (e) => {
@@ -550,6 +699,14 @@
             } finally {
                 submitBtn.classList.remove('loading');
             }
+        });
+
+        // Enter key support for PIN inputs
+        document.getElementById('quickZipInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') quickPinFetch();
+        });
+        document.getElementById('zipInput')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') geocodeZip();
         });
     </script>
 </body>
